@@ -36,13 +36,50 @@ const GestionFichas = () => {
   // 3. CREAR FICHA MANUAL (CREATE)
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (formData.numero_ficha.length < 6) {
+      return mostrarMensaje(
+        'El número de ficha debe tener al menos 6 dígitos.',
+        'error'
+      );
+    }
+
+    if (formData.nombre.trim().length < 3) {
+      return mostrarMensaje(
+        'El nombre del programa debe tener al menos 3 caracteres.',
+        'error'
+      );
+    }
+
     try {
-      const respuesta = await api.post('/fichas', formData);
-      mostrarMensaje(respuesta.data.message || 'Ficha registrada con éxito.', 'exito');
-      setFormData({ numero_ficha: '', nombre: '' });
+
+      const respuesta = await api.post(
+        '/fichas',
+        {
+          ...formData,
+          numero_ficha: Number(formData.numero_ficha)
+        }
+      );
+
+      mostrarMensaje(
+        respuesta.data.message || 'Ficha registrada con éxito.',
+        'exito'
+      );
+
+      setFormData({
+        numero_ficha: '',
+        nombre: ''
+      });
+
       obtenerFichas();
+
     } catch (error) {
-      mostrarMensaje(error.response?.data?.message || 'Error al guardar la ficha.', 'error');
+
+      mostrarMensaje(
+        error.response?.data?.message || 'Error al guardar la ficha.',
+        'error'
+      );
+
     }
   };
 
@@ -81,27 +118,68 @@ const GestionFichas = () => {
         <form onSubmit={handleSubmit} className="formulario-ficha-layout">
           <div className="grupo-input-ficha input-corto">
             <label>Número de Ficha</label>
-            <input 
-              type="number" 
-              name="numero_ficha" 
-              placeholder="Ej: 2758231" 
-              value={formData.numero_ficha} 
-              onChange={(e) => setFormData({ ...formData, numero_ficha: e.target.value })} 
-              className="input-sena-ficha" 
-              required 
+            <input
+              type="text"
+              name="numero_ficha"
+              placeholder="Ej: 2758231"
+              value={formData.numero_ficha}
+              className="input-sena-ficha"
+              maxLength={10}
+              required
+              onKeyDown={(e) => {
+                if (
+                  ['e', 'E', '+', '-', '.'].includes(e.key)
+                ) {
+                  e.preventDefault();
+                }
+              }}
+              onChange={(e) => {
+
+                const valor =
+                  e.target.value.replace(/\D/g, '');
+
+                setFormData({
+                  ...formData,
+                  numero_ficha: valor
+                });
+
+              }}
             />
           </div>
 
           <div className="grupo-input-ficha">
             <label>Nombre del Programa de Formación</label>
-            <input 
-              type="text" 
-              name="nombre" 
-              placeholder="Ej: Análisis y Desarrollo de Software (ADSO)" 
-              value={formData.nombre} 
-              onChange={(e) => setFormData({ ...formData, nombre: e.target.value })} 
-              className="input-sena-ficha" 
-              required 
+            <input
+              type="text"
+              name="nombre"
+              placeholder="Ej: Análisis y Desarrollo de Software (ADSO)"
+              value={formData.nombre}
+              className="input-sena-ficha"
+              minLength={3}
+              maxLength={80}
+              required
+              onKeyDown={(e) => {
+
+                if (
+                  ['+', '=', '*', '/', '\\', '|', '<', '>', '[', ']', '{', '}', '^', '~', '`'].includes(e.key)
+                ) {
+                  e.preventDefault();
+                }
+
+              }}
+              onChange={(e) => {
+
+                const valor = e.target.value
+                  .replace(/[0-9]/g, '')
+                  .replace(/[-+.]/g, '')
+                  .replace(/\s{2,}/g, ' ');
+
+                setFormData({
+                  ...formData,
+                  nombre: valor
+                });
+
+              }}
             />
           </div>
 

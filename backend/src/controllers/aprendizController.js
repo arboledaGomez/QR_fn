@@ -24,7 +24,12 @@ const crearAprendiz = catchAsync(async (req, res, next) => {
   );
 
   if (esPersonalInterno.length > 0) {
-    return next(new AppError('Operación denegada. Este número de documento ya está registrado en el sistema con un perfil administrativo/instructor y no puede duplicarse como Aprendiz.', httpStatus.BAD_REQUEST));
+    return next(
+      new AppError(
+        'Operación denegada. Este número de documento ya está registrado en el sistema con un perfil administrativo/instructor y no puede duplicarse como Aprendiz.',
+        400
+      )
+    );
   }
 
   // 3. Verificamos que el documento no esté registrado ya en el sistema

@@ -9,7 +9,17 @@ const { visitanteSchema } = require('../validators/visitanteValidator');
 const registrarVisitante = catchAsync(async (req, res, next) => {
   // 1. Validamos que los datos que envía el Frontend cumplan con nuestro esquema de Zod
   // Si algo falla, Zod lanzará un error y catchAsync lo mandará al middleware global de errores
-  const datosValidados = visitanteSchema.parse(req.body);
+  // Validación con Zod
+  const resultado = visitanteSchema.safeParse(req.body);
+
+  if (!resultado.success) {
+    return res.status(httpStatus.BAD_REQUEST).json({
+      status: 'error',
+      message: resultado.error.issues[0].message
+    });
+  }
+
+  const datosValidados = resultado.data;
 
   // Separamos la observación del resto de los datos personales para enviarlos al modelo
   const { observacion, ...datosPersona } = datosValidados;

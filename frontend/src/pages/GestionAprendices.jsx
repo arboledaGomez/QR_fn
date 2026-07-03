@@ -57,25 +57,79 @@ const GestionAprendices = () => {
 
   const handleCrear = async (e) => {
     e.preventDefault();
+
     if (!formData.id_ficha) {
-      return mostrarMensaje('Por favor seleccione una ficha de formación válida.', 'error');
+      return mostrarMensaje(
+        'Por favor seleccione una ficha de formación válida.',
+        'error'
+      );
+    }
+
+    if (formData.numero_documento.length < 6) {
+      return mostrarMensaje(
+        'El número de documento debe tener al menos 6 caracteres.',
+        'error'
+      );
+    }
+
+    if (formData.nombres.trim().length < 3) {
+      return mostrarMensaje(
+        'Los nombres deben tener al menos 3 caracteres.',
+        'error'
+      );
+    }
+
+    if (formData.apellidos.trim().length < 3) {
+      return mostrarMensaje(
+        'Los apellidos deben tener al menos 3 caracteres.',
+        'error'
+      );
     }
 
     try {
+
       const payload = {
         ...formData,
-        numero_documento: Number(formData.numero_documento),
+
+        numero_documento:
+          formData.tipo_doc === 'CE'
+            ? formData.numero_documento
+            : Number(formData.numero_documento),
+
         id_ficha: Number(formData.id_ficha)
       };
 
-      const respuesta = await api.post('/aprendices/crear', payload);
-      mostrarMensaje(respuesta.data.message || 'Aprendiz registrado.', 'exito');
-      
-      setFormData({ numero_documento: '', tipo_doc: 'CC', nombres: '', apellidos: '', id_ficha: '' });
-      obtenerDatosIniciales(); 
+      const respuesta = await api.post(
+        '/aprendices/crear',
+        payload
+      );
+
+      mostrarMensaje(
+        respuesta.data.message || 'Aprendiz registrado.',
+        'exito'
+      );
+
+      setFormData({
+        numero_documento: '',
+        tipo_doc: 'CC',
+        nombres: '',
+        apellidos: '',
+        id_ficha: ''
+      });
+
+      obtenerDatosIniciales();
+
     } catch (error) {
-      const msjError = error.response?.data?.message || 'Error al crear el aprendiz';
-      mostrarMensaje(msjError, 'error');
+
+      const msjError =
+        error.response?.data?.message ||
+        'Error al crear el aprendiz';
+
+      mostrarMensaje(
+        msjError,
+        'error'
+      );
+
     }
   };
 
@@ -104,7 +158,65 @@ const GestionAprendices = () => {
   };
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+
+    const { name, value } = e.target;
+
+    let nuevoValor = value;
+
+    // Documento
+    if (name === "numero_documento") {
+
+      if (formData.tipo_doc === "CE") {
+
+        nuevoValor = value
+          .replace(/[^a-zA-Z0-9]/g, "")
+          .toUpperCase()
+          .slice(0, 20);
+
+      } else {
+
+        nuevoValor = value
+          .replace(/\D/g, "")
+          .slice(0, formData.tipo_doc === "TI" ? 11 : 10);
+
+      }
+
+    }
+
+    // Nombres
+    if (name === "nombres") {
+
+      nuevoValor = value
+        .replace(/[^A-Za-zÁÉÍÓÚáéíóúÑñ ]/g, "")
+        .slice(0, 40);
+
+    }
+
+    // Apellidos
+    if (name === "apellidos") {
+
+      nuevoValor = value
+        .replace(/[^A-Za-zÁÉÍÓÚáéíóúÑñ ]/g, "")
+        .slice(0, 40);
+
+    }
+
+    // Cuando cambia el tipo de documento
+    if (name === "tipo_doc") {
+
+      return setFormData({
+        ...formData,
+        tipo_doc: value,
+        numero_documento: ""
+      });
+
+    }
+
+    setFormData({
+      ...formData,
+      [name]: nuevoValor
+    });
+
   };
 
   const mostrarMensaje = (texto, tipo) => {
@@ -151,9 +263,30 @@ const GestionAprendices = () => {
             <option value="CE">CE</option>
           </select>
           
-          <input type="number" name="numero_documento" placeholder="N° Documento" value={formData.numero_documento} onChange={handleChange} className="input-tabla-sena" required />
-          <input type="text" name="nombres" placeholder="Nombres" value={formData.nombres} onChange={handleChange} className="input-tabla-sena" required />
-          <input type="text" name="apellidos" placeholder="Apellidos" value={formData.apellidos} onChange={handleChange} className="input-tabla-sena" required />
+          <input type="text" name="numero_documento" placeholder="N° Documento" value={formData.numero_documento} onChange={handleChange} className="input-tabla-sena" required />
+          <input
+            type="text"
+            name="nombres"
+            placeholder="Nombres"
+            value={formData.nombres}
+            onChange={handleChange}
+            className="input-tabla-sena"
+            required
+            minLength={3}
+            maxLength={40}
+          />
+
+          <input
+            type="text"
+            name="apellidos"
+            placeholder="Apellidos"
+            value={formData.apellidos}
+            onChange={handleChange}
+            className="input-tabla-sena"
+            required
+            minLength={3}
+            maxLength={40}
+          />
           
           <select name="id_ficha" value={formData.id_ficha} onChange={handleChange} className="input-tabla-sena select-ficha-dinamico" required>
             <option value="">Seleccione Ficha...</option>

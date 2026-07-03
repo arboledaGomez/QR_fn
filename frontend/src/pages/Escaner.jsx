@@ -126,14 +126,32 @@ const Escaner = () => {
           {/* FORMULARIO MANUAL SIEMPRE VISIBLE AL FONDO */}
           <form onSubmit={manejarEnvioManual} className="formulario-manual">
             <div className="grupo-input">
-              <input 
-                type="number" 
-                placeholder="N° Documento" 
+              <input
+                type="text"
+                placeholder="N° Documento"
                 className="input-manual"
                 value={documentoManual}
-                onChange={(e) => setDocumentoManual(e.target.value)}
                 disabled={pausarCamara}
+                maxLength={20}
                 required
+                onKeyDown={(e) => {
+
+                  if (
+                    ['+', '-', '.', ' '].includes(e.key)
+                  ) {
+                    e.preventDefault();
+                  }
+
+                }}
+                onChange={(e) => {
+
+                  const valor = e.target.value
+                    .replace(/[+\-.\s]/g, '')
+                    .toUpperCase();
+
+                  setDocumentoManual(valor);
+
+                }}
               />
             </div>
             <button type="submit" className="boton-manual" disabled={pausarCamara}>

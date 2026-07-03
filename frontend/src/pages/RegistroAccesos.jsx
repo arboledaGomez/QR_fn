@@ -47,12 +47,20 @@ const RegistroAccesos = () => {
 
       {/* BARRA DE FILTROS (Igual a la de tu Figma) */}
       <div className="barra-filtros">
-        <input 
-          type="text" 
-          placeholder="Buscar por nombre, apellido o documento..." 
+        <input
+          type="text"
+          placeholder="Buscar por nombre, apellido o documento..."
           className="input-busqueda"
           value={busqueda}
-          onChange={(e) => setBusqueda(e.target.value)}
+          onKeyDown={(e) => {
+            if (['+', '-', '.'].includes(e.key)) {
+              e.preventDefault();
+            }
+          }}
+          onChange={(e) => {
+            const valor = e.target.value.replace(/[+\-.,]/g, '');
+            setBusqueda(valor);
+          }}
         />
         
         <select 

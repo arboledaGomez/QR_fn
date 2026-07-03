@@ -19,7 +19,7 @@ const Login = () => {
 
     // CORRECCIÓN 1: Creamos el objeto con los datos exactamente como los pide tu Backend
     const datosLogin = {
-      numero_documento: Number(documento), // 'documento' viene de tu estado (useState)
+      numero_documento: documento, // 'documento' viene de tu estado (useState)
       contrasena: contrasena       // 'contrasena' viene de tu estado (useState)
     };
 
@@ -61,12 +61,17 @@ const Login = () => {
           {/* Input de Documento */}
           <div style={estilos.grupoInput}>
             <FaIdCard style={estilos.icono} />
-            <input 
-              type="number" 
-              placeholder="Número de Documento" 
+            <input
+              type="text"
+              inputMode="numeric"
+              placeholder="Número de Documento"
               value={documento}
-              onChange={(e) => setDocumento(e.target.value)}
+              onChange={(e) => {
+                const valor = e.target.value.replace(/\D/g, '');
+                setDocumento(valor);
+              }}
               style={estilos.input}
+              maxLength={10}
               required
             />
           </div>

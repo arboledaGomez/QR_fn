@@ -21,13 +21,72 @@ const Visitantes = () => {
     const { name, value } = e.target;
 
     if (name === 'horas_validez') {
+
       let horas = Number(value);
+
       if (isNaN(horas)) horas = 1;
       if (horas < 1) horas = 1;
       if (horas > 12) horas = 12;
+
       setFormulario({
         ...formulario,
         horas_validez: horas
+      });
+
+      return;
+    }
+
+    // Documento
+    if (name === 'numero_documento') {
+
+      let documento = value.toUpperCase();
+
+      documento = documento.replace(/[+\-.\s]/g, '');
+
+      if (
+        formulario.tipo_doc === 'CC' ||
+        formulario.tipo_doc === 'TI'
+      ) {
+        documento = documento.replace(/[^0-9]/g, '');
+      } else {
+        documento = documento.replace(/[^A-Z0-9]/g, '');
+      }
+
+      if (documento.length > 20) return;
+
+      setFormulario({
+        ...formulario,
+        numero_documento: documento
+      });
+
+      return;
+    }
+
+    // Nombres y apellidos
+    if (name === 'nombres' || name === 'apellidos') {
+
+      let texto = value;
+
+      texto = texto.replace(/[^a-zA-ZÁÉÍÓÚáéíóúÑñ\s]/g, '');
+
+      if (texto.length > 40) return;
+
+      setFormulario({
+        ...formulario,
+        [name]: texto
+      });
+
+      return;
+    }
+
+    // Observación
+    if (name === 'observacion') {
+
+      if (value.length > 250) return;
+
+      setFormulario({
+        ...formulario,
+        observacion: value
       });
 
       return;
@@ -48,7 +107,12 @@ const Visitantes = () => {
     try {
       const datosAEnviar = {
         ...formulario,
-        numero_documento: Number(formulario.numero_documento),
+        numero_documento:
+          formulario.tipo_doc === 'CC' ||
+          formulario.tipo_doc === 'TI'
+            ? Number(formulario.numero_documento)
+            : formulario.numero_documento.toUpperCase(),
+
         horas_validez: Number(formulario.horas_validez)
       };
 
@@ -119,12 +183,20 @@ const Visitantes = () => {
 
               <div className='grupo-input-sena'>
                 <label>Número de Documento</label>
-                <input type="number" name="numero_documento" required max="2147483647" value={formulario.numero_documento}
-                  onChange={(e) => {
-                    if (Number(e.target.value) > 2147483647) {
-                      return;
+                <input
+                  type="text"
+                  name="numero_documento"
+                  required
+                  minLength={6}
+                  maxLength={20}
+                  value={formulario.numero_documento}
+                  onChange={manejarCambio}
+                  onKeyDown={(e) => {
+
+                    if (['+', '-', '.', ' '].includes(e.key)) {
+                      e.preventDefault();
                     }
-                    manejarCambio(e);
+
                   }}
                   className="input-sena"
                   placeholder="Ej: 1114309103"
@@ -133,12 +205,32 @@ const Visitantes = () => {
 
               <div className='grupo-input-sena'>
                 <label>Nombres</label>
-                <input type="text" name="nombres" required value={formulario.nombres} onChange={manejarCambio} className='input-sena' placeholder="Ej: Carlos" />
+                <input
+                  type="text"
+                  name="nombres"
+                  required
+                  minLength={3}
+                  maxLength={40}
+                  value={formulario.nombres}
+                  onChange={manejarCambio}
+                  className="input-sena"
+                  placeholder="Ej: Carlos"
+                />
               </div>
 
               <div className='grupo-input-sena'>
                 <label>Apellidos</label>
-                <input type="text" name="apellidos" required value={formulario.apellidos} onChange={manejarCambio} className='input-sena' placeholder="Ej: Mendoza" />
+                <input
+                  type="text"
+                  name="apellidos"
+                  required
+                  minLength={3}
+                  maxLength={40}
+                  value={formulario.apellidos}
+                  onChange={manejarCambio}
+                  className="input-sena"
+                  placeholder="Ej: Mendoza"
+                />
               </div>
             </div>
 

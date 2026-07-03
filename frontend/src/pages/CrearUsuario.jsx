@@ -19,8 +19,61 @@ const CrearUsuario = () => {
   const [cargando, setCargando] = useState(false);
 
   const handleChange = (e) => {
+
     const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
+
+    let nuevoValor = value;
+
+    // Documento
+    if (name === 'numero_documento') {
+
+      if (formData.tipo_doc === 'CC') {
+
+        // Solo números
+        nuevoValor = value.replace(/\D/g, '');
+
+        // Máximo 10 dígitos
+        nuevoValor = nuevoValor.slice(0, 10);
+
+      } else {
+
+        // CE y PEP: solo letras y números
+        nuevoValor = value
+          .replace(/[^a-zA-Z0-9]/g, '')
+          .toUpperCase();
+
+        // Máximo 15 caracteres
+        nuevoValor = nuevoValor.slice(0, 15);
+
+      }
+
+    }
+
+    // Nombres
+    if (name === 'nombres') {
+
+      nuevoValor = value.replace(
+        /[^A-Za-zÁÉÍÓÚáéíóúÑñ ]/g,
+        ''
+      );
+
+    }
+
+    // Apellidos
+    if (name === 'apellidos') {
+
+      nuevoValor = value.replace(
+        /[^A-Za-zÁÉÍÓÚáéíóúÑñ ]/g,
+        ''
+      );
+
+    }
+
+    setFormData({
+      ...formData,
+      [name]: nuevoValor
+    });
+
   };
 
   const handleSubmit = async (e) => {
@@ -28,6 +81,72 @@ const CrearUsuario = () => {
     setErrorBackend('');
     setMensajeExito('');
     setCargando(true);
+
+    if (formData.nombres.trim().length < 3) {
+
+        setErrorBackend(
+            'Los nombres deben tener al menos 3 caracteres.'
+        );
+
+        setCargando(false);
+
+        return;
+
+    }
+
+    if (formData.apellidos.trim().length < 3) {
+
+        setErrorBackend(
+            'Los apellidos deben tener al menos 3 caracteres.'
+        );
+
+        setCargando(false);
+
+        return;
+
+    }
+
+    if (formData.contrasenia.length < 6) {
+
+        setErrorBackend(
+            'La contraseña debe tener al menos 6 caracteres.'
+        );
+
+        setCargando(false);
+
+        return;
+
+    }
+
+    if (
+        formData.tipo_doc === 'CC' &&
+        formData.numero_documento.length < 6
+    ) {
+
+        setErrorBackend(
+            'La cédula debe tener al menos 6 dígitos.'
+        );
+
+        setCargando(false);
+
+        return;
+
+    }
+
+    if (
+        formData.tipo_doc !== 'CC' &&
+        formData.numero_documento.length < 6
+    ) {
+
+        setErrorBackend(
+            'El documento debe tener al menos 6 caracteres.'
+        );
+
+        setCargando(false);
+
+        return;
+
+    }
 
     try {
       // MAPEO AUTOMÁTICO DE INGENIERÍA:
@@ -40,9 +159,15 @@ const CrearUsuario = () => {
 
       const payload = {
         ...formData,
-        numero_documento: Number(formData.numero_documento),
+
+        numero_documento:
+          formData.tipo_doc === 'CC'
+            ? Number(formData.numero_documento)
+            : formData.numero_documento,
+
         id_rol: Number(formData.id_rol),
-        tipo_persona: tipo_persona_deducido // Se envía automáticamente calculado
+
+        tipo_persona: tipo_persona_deducido
       };
 
       const respuesta = await api.post('/usuarios/crear', payload);
@@ -96,7 +221,7 @@ const CrearUsuario = () => {
           
           <div className="grupo-input">
             <label>Número de Documento</label>
-            <input type="number" name="numero_documento" required value={formData.numero_documento} onChange={handleChange} className="input-sena" placeholder="Ej: 1115309103" />
+            <input type="text" name="numero_documento" required value={formData.numero_documento} onChange={handleChange} className="input-sena" placeholder="Ej: 1115309103" />
           </div>
         </div>
 

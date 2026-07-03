@@ -21,8 +21,20 @@ const firmarToken = (id_usuario, id_rol) => {
  */
 const login = catchAsync(async (req, res, next) => {
   // Validaciones con zod
-  const datosValidados = loginSchema.parse(req.body);
-  const { numero_documento, contrasena } = datosValidados;
+  const resultado = loginSchema.safeParse(req.body);
+
+  if (!resultado.success) {
+
+      return next(
+          new AppError(
+              resultado.error.issues[0].message,
+              httpStatus.BAD_REQUEST
+          )
+      );
+
+  }
+
+  const { numero_documento, contrasena } = resultado.data;
 
   // NUEVO: Consulta optimizada para traer los datos de Usuario, su Rol Y sus Nombres/Apellidos
   const sql = `
